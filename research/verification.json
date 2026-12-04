@@ -1,0 +1,162 @@
+[
+  {
+    "guide": "github",
+    "location": "verdict.approvalWait",
+    "claim": "None from GitHub: making a GitHub App public needs no review; any user can install it the same day.",
+    "labeledEvidence": "none (verdict field; timingNote presents it as fact, sources s7/s1)",
+    "verdict": "confirmed",
+    "finding": "The public/private page says 'If you set your GitHub App registration to public, any user on GitHub can install it and authorize it.' It describes no review step; Marketplace listing is optional. 'No review' is an inference from the absence of any review step, which is reasonable.",
+    "correction": null,
+    "checkedUrls": ["https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private"]
+  },
+  {
+    "guide": "github",
+    "location": "blockers[1]",
+    "claim": "OAuth app access restrictions are on by default for new orgs, so an OAuth App sees no org resources until an owner approves it; they don't apply to GitHub Apps.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "s3: 'When you create a new organization, OAuth app access restrictions are enabled by default.' s1: 'GitHub Apps aren't subject to organization application policies.'",
+    "correction": null,
+    "checkedUrls": ["https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions", "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"]
+  },
+  {
+    "guide": "gmail",
+    "location": "verdict.approvalWait",
+    "claim": "~6 weeks + CASA audit (Google's FAQ estimates ~6 weeks for restricted review).",
+    "labeledEvidence": "none (verdict field; timingNote cites Google's FAQ as official)",
+    "verdict": "partly",
+    "finding": "The FAQ's table gives brand verification 2-3 business days, sensitive 10 business days, restricted 6 weeks, with 'These estimates are not guaranteed'. The restricted-scope page only says 'several weeks' and lists the CASA assessment as one of the restricted-scope requirements. Neither page gives a CASA duration or says it comes on top of the 6 weeks, so '+ CASA' as a separate wait is the author's inference.",
+    "correction": "Google estimates ~6 weeks for restricted-scope verification (not guaranteed); the CASA assessment is part of that process and Google publishes no separate duration for it. Add 2-3 business days for brand verification.",
+    "checkedUrls": ["https://support.google.com/cloud/answer/13463817", "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"]
+  },
+  {
+    "guide": "gmail",
+    "location": "blockers[1]",
+    "claim": "Unverified production apps using sensitive/restricted scopes can onboard only 100 new users over the lifetime of the project; it cannot be reset.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "Both 15549945 and the FAQ say 'The user cap applies over the entire lifetime of the project, and it cannot be reset or changed.' The cap is '100 new users in total, after the app presents the unverified app screen.' The same page confirms the 7-day expiry for test-user authorizations and refresh tokens (blockers[0]).",
+    "correction": null,
+    "checkedUrls": ["https://support.google.com/cloud/answer/15549945", "https://support.google.com/cloud/answer/13463817"]
+  },
+  {
+    "guide": "hubspot",
+    "location": "verdict.approvalWait",
+    "claim": "10 business days to 60 days.",
+    "labeledEvidence": "none (verdict field; timingNote says documented)",
+    "verdict": "partly",
+    "finding": "The listing page says the initial review comes 'within 10 business days' and 'The entire app review and feedback process should take no more than 60 days from the time feedback is shared.' The 60 days start when feedback is shared, not at submission, so the worst case is about 10 business days plus 60 days (~11-12 weeks), not 60 days total. The 3-active-install and one-app-at-a-time claims are confirmed.",
+    "correction": "First response within 10 business days; then up to 60 days counted from when feedback is shared (so up to ~12 weeks from submission), after first reaching 3 active unaffiliated installs.",
+    "checkedUrls": ["https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"]
+  },
+  {
+    "guide": "hubspot",
+    "location": "blockers[1]",
+    "claim": "Marketplace restrictions require user-level permissions for apps where an AI decides CRM actions; account-level apps cannot be converted.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "The restrictions page says 'apps where an AI interprets natural language and decides which CRM actions to take must enforce user-level permissions' and 'Standard OAuth tokens are not sufficient'. The apps must be built with the MCP auth app or the project-based MCP app. The user-level page says 'existing apps using account-level access cannot currently be migrated to user-level access.' One caveat is missing from the guide: apps with a 'static, pre-defined data sync that happens to use AI upstream' are exempt.",
+    "correction": "Add the exemption for static, predefined data syncs that use AI upstream. Note too that 'cannot currently be migrated' describes the platform today and may not stay that way.",
+    "checkedUrls": ["https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/marketplace-restrictions", "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/user-level-apps"]
+  },
+  {
+    "guide": "linkedin",
+    "location": "blockers[1]",
+    "claim": "Section 3.1 of the API Terms forbids using the APIs to 'automate posting on the LinkedIn Services'.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "Section 3.1 (General Restrictions), item 26: 'Use the Content or the APIs to automate posting on the LinkedIn Services.'",
+    "correction": null,
+    "checkedUrls": ["https://www.linkedin.com/legal/l/api-terms-of-use"]
+  },
+  {
+    "guide": "linkedin",
+    "location": "blockers[2]",
+    "claim": "Access tokens last 60 days; programmatic refresh tokens are only for approved Marketing Developer Platform partners, so users must reconnect every 60 days.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "The refresh-token page says 'LinkedIn supports programmatic refresh tokens for all approved Marketing Developer Platform (MDP) partners' and 'By default, access tokens are valid for 60 days and programmatic refresh tokens are valid for a year.' Even approved partners must have members re-authorize after 365 days.",
+    "correction": null,
+    "checkedUrls": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens"]
+  },
+  {
+    "guide": "notion",
+    "location": "verdict.approvalWait",
+    "claim": "None (listing: 5-10 business days). Public integrations work for any workspace without review; only the optional Marketplace listing is reviewed.",
+    "labeledEvidence": "none (verdict field; timingNote cites Notion's FAQ)",
+    "verdict": "confirmed",
+    "finding": "The listing page says to 'expect to hear back from our team within 5-10 business days via email' and 'No. Public connections work independently of Marketplace listings.'",
+    "correction": null,
+    "checkedUrls": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"]
+  },
+  {
+    "guide": "notion",
+    "location": "blockers[4]",
+    "claim": "Since 2026-06-08 new public connections get a fresh token pair on every authorization, including re-authorizations; refreshing returns new access and refresh tokens; public OAuth access-token lifetime is undocumented.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "The changelog for June 8, 2026 says 'New public connections now mint a fresh access_token and refresh_token for each successful OAuth authorization' and 'Store the token pair from every successful response — including re-authorizations'. Existing connections keep their old behaviour. The only 2026 lifetime entry (July 14) covers Notion MCP tokens (~8 h), not REST public OAuth, so 'undocumented' holds. The claim that an old refresh token stops working after use comes only from a community source (nango), yet the whole blocker is labeled 'documented'.",
+    "correction": "Say that the change applies only to public connections created after 2026-06-08 (existing ones are unchanged), and mark the claim that a refresh token is single-use as community-reported.",
+    "checkedUrls": ["https://developers.notion.com/page/changelog"]
+  },
+  {
+    "guide": "outlook",
+    "location": "verdict.approvalWait",
+    "claim": "3-5 business days (Partner Center verification).",
+    "labeledEvidence": "none (verdict field; timingNote says 'Microsoft says')",
+    "verdict": "confirmed",
+    "finding": "Partner Center: 'In most cases, the process takes three to five business days to complete. However, some checks might take longer if they require additional review or information.' Only the primary contact receives the requests.",
+    "correction": null,
+    "checkedUrls": ["https://learn.microsoft.com/en-us/partner-center/enroll/understand-the-verification-process"]
+  },
+  {
+    "guide": "outlook",
+    "location": "blockers[0]",
+    "claim": "The default Microsoft-managed consent policy (default for new tenants, since late 2025) blocks end-user consent to Mail.*, Calendars.*, MailboxSettings.*, Contacts.ReadWrite, Tasks.* and People.Read for apps other than a short list of mail clients.",
+    "labeledEvidence": "documented",
+    "verdict": "partly",
+    "finding": "The Entra page confirms that 'Let Microsoft manage your consent settings' is 'the default for a new tenant'. It excludes Mail.Read, Mail.ReadWrite, Mail.ReadBasic and the *.Shared variants, plus MailboxItem.Read, all Calendars.*, MailboxSettings.*, Contacts.ReadWrite and Contacts.*.Shared, Tasks.*, People.Read, Files.Read(Write).All, Sites.*, Chat.*, OnlineMeetings.*, and EAS/EWS/IMAP/POP. Mail.Send is NOT on the list, so send-only apps stay user-consentable; 'Mail.*' overstates this. The guide also leaves out Files/Sites/Chat, which matter for agents. The page gives no 'late 2025' date; that comes only from the community mc.merill.net mirror.",
+    "correction": "Replace 'Mail.*' with the read and write Mail permissions (Mail.Read, Mail.ReadWrite, Mail.ReadBasic and the shared variants); Mail.Send is not blocked. Add Files.Read(Write).All, Sites.*, Chat.* and OnlineMeetings.*. Mark the rollout date as community-sourced.",
+    "checkedUrls": ["https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies"]
+  },
+  {
+    "guide": "slack",
+    "location": "verdict.approvalWait",
+    "claim": "Up to ~12 weeks (Marketplace): 10+ active workspaces, then up to 10 business days preliminary and up to 10 weeks functional review; can't be expedited; resubmission restarts the queue.",
+    "labeledEvidence": "none (verdict field; timingNote says Slack's documented figures); blockers[3] documented",
+    "verdict": "confirmed",
+    "finding": "The review guide says: '10 or more active workspaces' (active means used in the past 28 days); preliminary feedback 'generally takes up to 10 business days'; functional review 'up to 10 weeks for new submissions'; 'We are unable to skip or accelerate the review process.' The queue resets on resubmission only at the preliminary stage; once a functional reviewer is assigned, 'your place in the queue is not reset'.",
+    "correction": "Small detail: the queue position resets only on preliminary-stage resubmissions, not during functional review (the timingNote's 'resubmissions restart the queue' is too broad; blockers[3] gets it right).",
+    "checkedUrls": ["https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"]
+  },
+  {
+    "guide": "slack",
+    "location": "blockers[0]",
+    "claim": "Since May 29, 2025, conversations.history/replies for commercially distributed non-Marketplace apps are limited to 1 request/min and max/default 15 objects; applies to new apps and new installs; internal and Marketplace apps exempt.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "The changelog says these apps 'will be limited to 1 request per minute, unless they are approved for the Slack Marketplace' and that the limit 'has been reduced to 15 objects'. The limits apply to new non-Marketplace apps created after May 29, 2025 and to new installs of existing ones. 'Internal customer-built applications are not impacted.' The page also says the Marketplace is 'the only appropriate channel for commercially distributing apps', which confirms blockers[1].",
+    "correction": null,
+    "checkedUrls": ["https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"]
+  },
+  {
+    "guide": "x",
+    "location": "verdict.cost",
+    "claim": "Pay per call from prepaid credits: $0.005 per post read, $0.015 per post created, $0.20 per post with a URL, 3M post-read monthly cap.",
+    "labeledEvidence": "none (verdict field; blockers[0] documented)",
+    "verdict": "confirmed",
+    "finding": "The pricing page lists post read $0.005 per resource, user read $0.010, post create $0.015 per request and post create with URL $0.200. It sets a cap of 3 million post reads per monthly billing cycle, with Enterprise needed beyond that. Credits are bought upfront in the Developer Console.",
+    "correction": null,
+    "checkedUrls": ["https://docs.x.com/x-api/getting-started/pricing"]
+  },
+  {
+    "guide": "x",
+    "location": "blockers[1]",
+    "claim": "Developer Agreement III.L-M says self-serve access is for prototypes and apps with 'a limited number of end-users'; beyond that you must apply for Enterprise; no numeric threshold.",
+    "labeledEvidence": "documented",
+    "verdict": "confirmed",
+    "finding": "III.L says Pay-Per-Use 'is designed for hobbyists, commercial prototyping, initial development, early-stage X product integrations' and 'supporting applications with a limited number of end-users'. It adds 'If you use the X API beyond this scope, then you must apply (or already subscribe to) an Enterprise plan.' III.M restates this. No numeric threshold is given. III.A(k)'s ban on training foundation or frontier models is also confirmed; the Grok exception was not checked.",
+    "correction": null,
+    "checkedUrls": ["https://docs.x.com/developer-terms/agreement"]
+  }
+]

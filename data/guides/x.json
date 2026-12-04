@@ -1,0 +1,678 @@
+{
+  "slug": "x",
+  "origin": "curated",
+  "createdAt": "2026-12-04",
+  "lastVerified": "2026-12-04",
+  "reviewNotes": [
+    "Fact-check of the two verdict-driving claims found no corrections needed."
+  ],
+  "composio": {
+    "managedAuth": false,
+    "note": "Composio lists X/Twitter as bring-your-own, so you need your own X app (and your own prepaid X API credits) anyway; owning it also keeps billing, rate limits and the consent screen under your name."
+  },
+  "app": {
+    "name": "X (formerly Twitter)",
+    "website": "https://x.com",
+    "category": "Social media",
+    "developerPortal": "https://console.x.com"
+  },
+  "verdict": {
+    "difficulty": "self-serve",
+    "difficultyReason": "Self-serve: there's no app review or partner gate. The constraint is cost, because every call is pay-per-use.",
+    "headline": "There's no OAuth app review on X. Any X user can connect as soon as your app exists and you've prepaid credits, but every API call costs money and the developer agreement points scaled commercial use to Enterprise sales.",
+    "summary": "You sign up in the Developer Console, describe your use case, create an app, enable OAuth 2.0 (PKCE) and buy prepaid credits. No published app review, verification step or unverified-user cap stands between that and public users. The real gate is cost. Reads cost about $0.005-$0.01 per resource and writes $0.015 per post, or $0.20 for a post containing a URL. The Developer Agreement and the Pay-Per-Use Agreement say self-serve access is for prototypes and apps with 'a limited number of end-users'. Beyond that you must apply for Enterprise, a sales process with no published timeline or price. The main risks are runaway per-call cost and a write-action or automation policy violation that gets the app suspended.",
+    "timeToFirstConnection": "30-90 min",
+    "timeToProduction": "Same day (prepaid)",
+    "activeEffort": "2-6 hours",
+    "approvalWait": "None (Enterprise: unknown)",
+    "cost": "Pay per call, e.g. $0.005/post read",
+    "timingNote": "X has no OAuth app review: once you've described your use case, bought prepaid credits and created the app, any X user can connect. Every API call is billed (e.g. $0.005 per post read, $0.015 per post created, $0.20 per post with a URL) with a 3M post-read monthly cap. The Developer Agreement reserves self-serve for apps with 'a limited number of end-users'; beyond that X points you to Enterprise sales, with no published threshold, price or timeline.",
+    "confidence": "medium"
+  },
+  "phases": [
+    {
+      "name": "Working in development",
+      "unlocks": "Your app can run the OAuth 2.0 PKCE flow, and any X account (yours or a tester's) can authorize it. Every call is billed against your prepaid credit balance and blocked when the balance hits zero.",
+      "activeTime": "30-90 min",
+      "waitTime": "none",
+      "steps": [
+        {
+          "title": "Sign in to the Developer Console and accept the terms",
+          "detail": "Go to console.x.com with the X account that will own the app and accept the Developer Agreement and Policy. Use a company-controlled X account rather than a personal one, because the app and billing hang off it.",
+          "owner": "you",
+          "url": "https://console.x.com",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4"
+          ]
+        },
+        {
+          "title": "Complete the developer profile / use-case description",
+          "detail": "Describe how you will use the API. Say plainly that end users authorize your agent to read their posts and act on their behalf with explicit consent, and that you do not train foundation models on X content. The docs give no minimum length and no review wait.",
+          "owner": "agent",
+          "url": "https://docs.x.com/x-api/getting-started/getting-access",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4"
+          ]
+        },
+        {
+          "title": "Buy prepaid credits and set a spending limit",
+          "detail": "Credits are bought upfront, and requests are blocked while the balance is zero or negative. Set a per-billing-cycle spending limit, and optionally auto-recharge, which needs a saved card. Buying credits requires a verified phone number.",
+          "owner": "you",
+          "url": "https://docs.x.com/x-api/getting-started/pricing",
+          "evidence": "documented",
+          "sourceIds": [
+            "s1",
+            "s8"
+          ]
+        },
+        {
+          "title": "Create the app and enable OAuth 2.0",
+          "detail": "Click 'New App' and give a name, description and use case. In the authentication settings, pick the app type 'Web App' (a confidential client, which gets a client secret) and add callback URLs. Callbacks must match exactly, trailing slash included; you can have at most 10, https in production, and http://127.0.0.1 rather than localhost for local dev.",
+          "owner": "you",
+          "url": "https://docs.x.com/fundamentals/developer-apps",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4",
+            "s5"
+          ]
+        },
+        {
+          "title": "Store Client ID and Client Secret",
+          "detail": "Credentials are shown once. Put them in a secrets manager; regenerating them invalidates the old ones.",
+          "owner": "you",
+          "url": "https://docs.x.com/x-api/getting-started/getting-access",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4"
+          ]
+        },
+        {
+          "title": "Implement Authorization Code + PKCE with offline.access",
+          "detail": "Send users to https://x.com/i/oauth2/authorize with S256 PKCE and state, and exchange the code at https://api.x.com/2/oauth2/token within 30 seconds. Request offline.access, or you only get a 2-hour access token with no refresh token.",
+          "owner": "agent",
+          "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+          "evidence": "documented",
+          "sourceIds": [
+            "s3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Live for any user (self-serve pay-per-use)",
+      "unlocks": "Any X user can connect. There is no documented user cap or review. Limits are per-endpoint rate limits, your credit balance, the 3M Post-read monthly cap, and the agreement's 'limited number of end-users' scope for self-serve access.",
+      "activeTime": "1-4 hours",
+      "waitTime": "none documented",
+      "steps": [
+        {
+          "title": "Build explicit consent for automated write actions",
+          "detail": "The Developer Policy requires express, informed consent before posting, following or modifying profiles on a user's behalf, and says signing in to your service alone is not consent. Ask for per-action or clearly scoped standing consent in your UI, and honor opt-outs immediately.",
+          "owner": "agent",
+          "url": "https://docs.x.com/developer-terms/agreement-and-policy",
+          "evidence": "documented",
+          "sourceIds": [
+            "s6"
+          ]
+        },
+        {
+          "title": "Add cost guardrails",
+          "detail": "Budget per user. A URL-bearing post costs $0.20, which is about 13 times a plain post. Use the Usage endpoint /2/usage/tweets and the console spending limit, and cache reads, since the same resource is billed once per UTC day under a 'soft guarantee'.",
+          "owner": "agent",
+          "url": "https://docs.x.com/x-api/getting-started/pricing",
+          "evidence": "documented",
+          "sourceIds": [
+            "s1",
+            "s2"
+          ]
+        },
+        {
+          "title": "Handle content deletion and data rules",
+          "detail": "Delete or modify stored X content that was deleted, protected or suspended as soon as possible, and within 24 hours of a written request. Don't infer sensitive attributes (health, politics, religion and so on) about users from their content.",
+          "owner": "agent",
+          "url": "https://docs.x.com/developer-terms/agreement",
+          "evidence": "documented",
+          "sourceIds": [
+            "s7",
+            "s9"
+          ]
+        },
+        {
+          "title": "Decide whether you exceed self-serve scope",
+          "detail": "Pay-per-use is meant for 'applications with a limited number of end-users'. Beyond that, the agreement says you must apply for Enterprise, and X may review your use and require a tier change. No numeric threshold is published, so this is a business and legal decision.",
+          "owner": "you",
+          "url": "https://docs.x.com/developer-terms/agreement",
+          "evidence": "documented",
+          "sourceIds": [
+            "s7",
+            "s8"
+          ]
+        },
+        {
+          "title": "Enterprise application (if required)",
+          "detail": "Apply through X's Enterprise access form or an account manager. Pricing, timeline and acceptance criteria are not published.",
+          "owner": "provider",
+          "url": "https://docs.x.com/x-api/fundamentals/rate-limits",
+          "evidence": "inferred",
+          "sourceIds": []
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "label": "X account + Developer Agreement acceptance",
+      "level": "required",
+      "condition": null,
+      "detail": "The Developer Console is reached by signing in with an X account and accepting the Developer Agreement and Policy (agreement last updated April 27, 2026).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s4",
+        "s7"
+      ]
+    },
+    {
+      "label": "Use-case description",
+      "level": "required",
+      "condition": null,
+      "detail": "Asked during profile completion and app creation. No documented review step, wait time or minimum length; the old character-count application form is not mentioned in current docs.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s4"
+      ]
+    },
+    {
+      "label": "Prepaid credits / payment method",
+      "level": "required",
+      "condition": null,
+      "detail": "All usage is pay-per-use from a prepaid balance, and requests fail at a zero balance. Buying credits needs a verified phone number. Payments are generally non-refundable, and credits do not expire unless otherwise specified.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s8"
+      ]
+    },
+    {
+      "label": "Callback URLs (exact match, max 10)",
+      "level": "required",
+      "condition": null,
+      "detail": "Exact match including trailing slash, https in production, 127.0.0.1 rather than localhost for dev, and javascript/data/file/ftp/mailto schemes disallowed.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s5"
+      ]
+    },
+    {
+      "label": "Website, privacy policy and terms URLs",
+      "level": "conditional",
+      "condition": "Console app settings form",
+      "detail": "Historically the user-authentication settings asked for a website URL and optional ToS/privacy URLs. The current docs pages fetched do not list these fields; have them ready anyway.",
+      "evidence": "inferred",
+      "sourceIds": []
+    },
+    {
+      "label": "Explicit user consent for automated actions",
+      "level": "required",
+      "condition": null,
+      "detail": "Express and informed consent before posting, following or modifying profiles on users' behalf, and explicit consent before sending anyone automated replies or DMs. Authentication alone is not consent.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6",
+        "s9"
+      ]
+    },
+    {
+      "label": "Enterprise plan",
+      "level": "conditional",
+      "condition": "Use beyond hobbyist, prototyping, early-stage integrations or 'a limited number of end-users'; more than 3M Post reads per month; serving government end users",
+      "detail": "Sales-gated with custom pricing and limits. No numeric end-user threshold is published.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s7",
+        "s8",
+        "s2"
+      ]
+    },
+    {
+      "label": "X approval for analysis of X Content",
+      "level": "conditional",
+      "condition": "If your product 'analyzes' X Content (e.g. aggregate analytics) rather than just acting for the user",
+      "detail": "Developer Agreement II.A.1 licenses analysis only 'as explicitly approved by X'. How an agent summarizing a user's own timeline is classified is unclear.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s7"
+      ]
+    },
+    {
+      "label": "Bot account disclosure",
+      "level": "conditional",
+      "condition": "If your product operates its own automated account (rather than acting as the user)",
+      "detail": "API-based bot accounts must clearly indicate what the account is and who is responsible for it.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "tweet.read",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Read posts, including from protected accounts the user can see. Each Post returned is billed ($0.005, or $0.001 for Owned Reads).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s1"
+      ]
+    },
+    {
+      "scope": "users.read",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Needed alongside tweet.read for most user/timeline calls, including /2/users/me. User reads are billed at $0.010 per resource.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s1"
+      ]
+    },
+    {
+      "scope": "tweet.write",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Post and repost for the user. $0.015 per post, $0.20 per post with a URL. Subject to the automation rules and the consent requirement.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s1",
+        "s6"
+      ]
+    },
+    {
+      "scope": "offline.access",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Required to get a refresh token. Without it the 2-hour access token can't be renewed, so an agent must request it.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "scope": "dm.read",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Read the user's DMs. DM event reads cost $0.010 per resource. The per-user rate limit is low (GET /2/dm_events 15 per 15 min).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s1",
+        "s10"
+      ]
+    },
+    {
+      "scope": "dm.write",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Send DMs for the user, at $0.015 each. You need explicit consent from recipients before sending automated DMs. The rate limit is 15 per 15 min per user and 1,440 per 24 h per app.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s1",
+        "s6",
+        "s10"
+      ]
+    },
+    {
+      "scope": "like.read / like.write, bookmark.read / bookmark.write, follows.read / follows.write, list.read / list.write, media.write, users.email",
+      "tier": "OAuth 2.0 scope (no tiers)",
+      "triggersReview": false,
+      "note": "Optional extras. follows.write is sensitive under the 'no bulk following' rule. users.email returns the authenticated user's email. Changing scopes requires users to re-authorize.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s5",
+        "s6"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Per-call cost makes agent workloads expensive",
+      "likelihood": "high",
+      "detail": "Every read and write is billed from prepaid credits. An agent that polls timelines or mentions for many users, or posts links ($0.20 each), can burn credits fast. At zero balance all requests fail, including for paying end users.",
+      "whatToDo": "Model the cost per active user before launch. Set a spending limit and auto-recharge, cache and deduplicate reads, prefer webhooks (Activity API, billed per event) over polling, and limit link posts or pass the cost on.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "title": "Self-serve scope clause pushes scale to Enterprise",
+      "likelihood": "medium",
+      "detail": "The Developer Agreement (III.L-M) and the PPU Agreement say self-serve access is for prototypes and apps with 'a limited number of end-users'; beyond that you must apply for Enterprise. X may review usage and require a tier change. No numeric threshold, price or timeline is published.",
+      "whatToDo": "Launch on pay-per-use, track active connected users, and talk to X Enterprise sales early if X is core to your product. Get legal to read III.L-M.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s7",
+        "s8"
+      ]
+    },
+    {
+      "title": "Automation and consent policy violations lead to suspension",
+      "likelihood": "medium",
+      "detail": "An agent that posts, replies, follows or DMs automatically can trip the rules on consent, opt-out, no bulk or aggressive actions, and no duplicate content across accounts. X may suspend or revoke API access.",
+      "whatToDo": "Require human-in-the-loop or explicit standing consent for writes, never send unsolicited automated replies or DMs, add per-user write throttles, and keep audit logs.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6",
+        "s9"
+      ]
+    },
+    {
+      "title": "AI training prohibition",
+      "likelihood": "low",
+      "detail": "Developer Agreement III.A(k) bars using the X API or X Content to fine-tune or train a foundation or frontier model, with Grok as the only exception. Using X content at inference time to act for a user is not covered by this clause, but feeding it into model training pipelines is.",
+      "whatToDo": "Exclude X content from any training or fine-tuning datasets and from provider data-retention-for-training settings. Say so in your use-case description.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s7",
+        "s9"
+      ]
+    },
+    {
+      "title": "Refresh tokens and re-consent",
+      "likelihood": "medium",
+      "detail": "Access tokens last 2 hours, and refresh needs offline.access. Docs don't state whether refresh tokens rotate or are single-use, or how long they live. Community implementations generally store the newly returned refresh token on every refresh. Scope changes force users to re-authorize.",
+      "whatToDo": "Always persist the refresh_token returned by each refresh, serialize refreshes per user to avoid races, and request all scopes you'll need up front.",
+      "evidence": "inferred",
+      "sourceIds": [
+        "s3",
+        "s5"
+      ]
+    },
+    {
+      "title": "Low per-user rate limits for DMs and some reads",
+      "likelihood": "medium",
+      "detail": "Examples: GET /2/dm_events 15 per 15 min per user, GET /2/users/me 75 per 15 min, POST /2/tweets 100 per 15 min per user and 10,000 per 24 h per app. The docs don't say limits differ for pay-per-use.",
+      "whatToDo": "Cache /users/me, back off on 429 using the x-rate-limit-reset header, and avoid tight DM polling.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s10"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "label": "Authorization URL",
+      "value": "https://x.com/i/oauth2/authorize",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "label": "Token URL",
+      "value": "https://api.x.com/2/oauth2/token (POST, form-encoded; confidential clients use HTTP Basic with client_id:client_secret)",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s11"
+      ]
+    },
+    {
+      "label": "Revocation URL",
+      "value": "https://api.x.com/2/oauth2/revoke",
+      "evidence": "documented",
+      "sourceIds": [
+        "s11"
+      ]
+    },
+    {
+      "label": "PKCE",
+      "value": "Required on the authorization code flow. code_challenge_method S256 or plain; use S256.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "label": "Authorization code lifetime",
+      "value": "30 seconds after issue; exchange it immediately",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "label": "Access token lifetime",
+      "value": "2 hours by default",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "label": "Refresh tokens",
+      "value": "Issued only with offline.access; grant_type=refresh_token. Rotation, single-use and lifetime are not documented.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s11"
+      ]
+    },
+    {
+      "label": "Client types",
+      "value": "Web App and Automated App/Bot are confidential (client secret). Native and SPA are public (PKCE only, client_id in body).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s5"
+      ]
+    },
+    {
+      "label": "OAuth 1.0a",
+      "value": "Disabled for new apps and scheduled for retirement January 31, 2027. New apps are OAuth 2.0 only.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s4",
+        "s5"
+      ]
+    },
+    {
+      "label": "OIDC",
+      "value": "No OpenID Connect discovery. x.com/.well-known/openid-configuration returns the HTML web app shell and api.x.com returns 404. Use /2/users/me (and users.email) for identity.",
+      "evidence": "tested",
+      "sourceIds": [
+        "t3",
+        "t4"
+      ]
+    },
+    {
+      "label": "Redirect URI rules",
+      "value": "Exact match including trailing slash, max 10 per app, https in production, 127.0.0.1 rather than localhost",
+      "evidence": "documented",
+      "sourceIds": [
+        "s5"
+      ]
+    },
+    {
+      "label": "Pricing model (as of Dec 2026)",
+      "value": "Pay-per-use prepaid credits, default since Feb 6, 2026 (closed beta from Oct 2025). Cap of 3M Post reads per monthly cycle. Legacy Free users were moved to pay-per-use with a $10 voucher. New-user promo: $20 credit after first card save and purchase, plus a match of the first auto-recharge up to $50.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s2",
+        "s12"
+      ]
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Draft the use-case description and app description",
+      "Implement the OAuth 2.0 PKCE flow, token storage, refresh and revocation",
+      "Build the consent UX for automated posts and DMs, plus opt-out handling",
+      "Write cost models, caching and deduplication, and spend alerts using /2/usage/tweets",
+      "Implement rate-limit backoff and deletion compliance jobs",
+      "Probe endpoints and keep this guide current"
+    ],
+    "youMust": [
+      "Sign in with the owning X account and accept the Developer Agreement and PPU terms",
+      "Verify a phone number, add a payment card, buy credits, and set the spending limit and auto-recharge",
+      "Create the app in the console and copy the Client ID and Secret into your secrets store",
+      "Decide, with legal, whether your user count exceeds self-serve scope and apply for Enterprise if so",
+      "Approve the product policy on automated writes and AI training exclusion"
+    ]
+  },
+  "probes": [
+    {
+      "target": "https://x.com/i/oauth2/authorize?response_type=code&client_id=fake_client_id_greenlight&redirect_uri=https://example.com/cb&scope=tweet.read users.read&state=abc&code_challenge=challenge&code_challenge_method=plain",
+      "method": "GET authorize with dummy client_id (curl, no JS)",
+      "result": "HTTP 200 with no redirect; the X web-app HTML shell is served. Any client_id error is rendered client-side by JavaScript, so it was not observable via curl.",
+      "takeaway": "The authorize endpoint exists and is a JS-rendered consent page. A bad client_id doesn't produce a server-side redirect, so debug it in a real browser."
+    },
+    {
+      "target": "https://api.x.com/2/oauth2/token",
+      "method": "POST grant_type=authorization_code with no client credentials",
+      "result": "HTTP 400 {\"error\":\"invalid_request\",\"error_description\":\"Missing required parameter [client_id].\"}",
+      "takeaway": "The token endpoint is live at the documented URL and returns standard OAuth error JSON."
+    },
+    {
+      "target": "https://api.x.com/2/oauth2/token",
+      "method": "POST grant_type=refresh_token with fake refresh_token and fake client_id",
+      "result": "HTTP 400 {\"error\":\"invalid_client\",\"error_description\":\"Value passed for the client id was invalid.\"}",
+      "takeaway": "The client is validated before the refresh token. Nothing about rotation is observable without a real app."
+    },
+    {
+      "target": "https://x.com/.well-known/openid-configuration and https://api.x.com/.well-known/openid-configuration",
+      "method": "GET",
+      "result": "x.com returned HTTP 200 text/html (web-app shell, not JSON); api.x.com returned HTTP 404.",
+      "takeaway": "X does not offer OIDC discovery. Treat it as plain OAuth 2.0."
+    }
+  ],
+  "uncertainties": [
+    "Refresh token rotation, single-use behavior and refresh-token lifetime are not documented on the official pages fetched. Many developers assume rotating single-use tokens; verify with a real app.",
+    "'Limited number of end-users' (Developer Agreement III.L-M, PPU Agreement) has no numeric threshold. When X will require Enterprise, and at what price, is unknown.",
+    "Post-read cap: the official pricing and billing pages say 3M Post reads per month, but some third-party reports cite 2M. 3M is the current official figure as of fetch (Dec 2026).",
+    "Legacy Basic ($200/mo) and Pro ($5,000/mo) status: the Feb 2026 coverage (Gigazine) said they remain available with opt-in to pay-per-use, while later third-party posts say they are closed to new signups and that existing subscribers are being migrated. The exact cutoff dates are unconfirmed, and official docs no longer mention these tiers.",
+    "Per-endpoint prices change; the official page says current rates are in the Developer Console. Prices here were fetched 2026-12-04.",
+    "Whether the console still asks for website, ToS and privacy-policy URLs was not verified; we didn't log in.",
+    "Developer Agreement II.A.1 requires X's explicit approval to 'analyze' X Content. It's unclear whether an agent summarizing a user's own timeline counts.",
+    "help.x.com automation rules and developer.x.com policy pages returned 402/403 to automated fetch; the automation rules were taken from the docs.x.com Developer Policy and restricted-use-cases pages instead.",
+    "Whether rate limits differ between pay-per-use and legacy tiers is not stated in the current docs."
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "X API Pricing (pay-per-usage)",
+      "url": "https://docs.x.com/x-api/getting-started/pricing",
+      "kind": "official"
+    },
+    {
+      "id": "s2",
+      "title": "How billing works (Post cap)",
+      "url": "https://docs.x.com/x-api/fundamentals/post-cap",
+      "kind": "official"
+    },
+    {
+      "id": "s3",
+      "title": "OAuth 2.0 Authorization Code Flow with PKCE",
+      "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+      "kind": "official"
+    },
+    {
+      "id": "s4",
+      "title": "Getting access to the X API",
+      "url": "https://docs.x.com/x-api/getting-started/getting-access",
+      "kind": "official"
+    },
+    {
+      "id": "s5",
+      "title": "Developer Apps (app types, callback URLs, permissions)",
+      "url": "https://docs.x.com/fundamentals/developer-apps",
+      "kind": "official"
+    },
+    {
+      "id": "s6",
+      "title": "Developer Agreement and Policy (Developer Policy)",
+      "url": "https://docs.x.com/developer-terms/agreement-and-policy",
+      "kind": "official"
+    },
+    {
+      "id": "s7",
+      "title": "Developer Agreement (last updated April 27, 2026)",
+      "url": "https://docs.x.com/developer-terms/agreement",
+      "kind": "official"
+    },
+    {
+      "id": "s8",
+      "title": "X Developer Pay-Per-Use Agreement",
+      "url": "https://docs.x.com/developer-terms/ppu-agreement",
+      "kind": "official"
+    },
+    {
+      "id": "s9",
+      "title": "More on restricted use cases",
+      "url": "https://docs.x.com/developer-terms/more-on-restricted-use-cases",
+      "kind": "official"
+    },
+    {
+      "id": "s10",
+      "title": "Rate limits",
+      "url": "https://docs.x.com/x-api/fundamentals/rate-limits",
+      "kind": "official"
+    },
+    {
+      "id": "s11",
+      "title": "OAuth 2.0 user access token (refresh, revoke)",
+      "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/user-access-token",
+      "kind": "official"
+    },
+    {
+      "id": "s12",
+      "title": "Gigazine: X officially launches pay-per-use API (Feb 9, 2026)",
+      "url": "https://gigazine.net/gsc_news/en/20260209-x-api-pay-per-use",
+      "kind": "community"
+    },
+    {
+      "id": "s13",
+      "title": "PostProxy: X API pricing in 2026 (legacy Basic/Pro status)",
+      "url": "https://www.postproxy.dev/blog/x-api-pricing-2026/",
+      "kind": "community"
+    },
+    {
+      "id": "s14",
+      "title": "TechCrunch: X changes its terms to bar training of AI models using its content (June 5, 2025)",
+      "url": "https://techcrunch.com/2025/06/05/x-changes-its-terms-to-bar-training-of-ai-models-using-its-content",
+      "kind": "community"
+    },
+    {
+      "id": "t1",
+      "title": "Probe: authorize endpoint with dummy client_id",
+      "url": "https://x.com/i/oauth2/authorize",
+      "kind": "test"
+    },
+    {
+      "id": "t2",
+      "title": "Probe: token endpoint without credentials",
+      "url": "https://api.x.com/2/oauth2/token",
+      "kind": "test"
+    },
+    {
+      "id": "t3",
+      "title": "Probe: x.com OIDC discovery",
+      "url": "https://x.com/.well-known/openid-configuration",
+      "kind": "test"
+    },
+    {
+      "id": "t4",
+      "title": "Probe: api.x.com OIDC discovery",
+      "url": "https://api.x.com/.well-known/openid-configuration",
+      "kind": "test"
+    }
+  ]
+}

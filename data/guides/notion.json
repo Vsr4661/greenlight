@@ -1,0 +1,626 @@
+{
+  "slug": "notion",
+  "origin": "curated",
+  "createdAt": "2026-12-04",
+  "lastVerified": "2026-12-04",
+  "reviewNotes": [
+    "Scoped the token-per-authorization change to public connections created after 2026-06-08 and attributed 'old refresh token stops working' to a third-party source."
+  ],
+  "composio": {
+    "managedAuth": true,
+    "note": "Use your own public integration when you want your product's name and logo on Notion's consent and page-picker screen, need to be the connection that Enterprise admins allowlist, or want your own Marketplace listing."
+  },
+  "app": {
+    "name": "Notion",
+    "website": "https://www.notion.com",
+    "category": "Productivity / docs and wikis",
+    "developerPortal": "https://app.notion.com/developers/connections"
+  },
+  "verdict": {
+    "difficulty": "self-serve",
+    "difficultyReason": "Self-serve: public integrations work for any workspace as soon as they're created. Marketplace listing review is optional and doesn't gate access.",
+    "headline": "Create a public Notion integration and any workspace's users can connect right away. No review is needed unless you also want a Marketplace listing, which is optional and reviewed in about 5-10 business days.",
+    "summary": "Create an OAuth connection in Notion's Developer portal with 'Installable in: Any workspace', pick capabilities, add redirect URIs, and you have a working public OAuth app with no approval gate. Access is per user and per page: each user authorizes separately and chooses pages in Notion's page picker, and your agent only ever sees what was shared. The main risks are product-side, not approval-side. Agents can't see pages users didn't pick, Enterprise workspaces can block or allowlist connections, and the newer refresh-token behaviour has to be handled. A Marketplace listing is optional and is the only step Notion reviews.",
+    "timeToFirstConnection": "15-45 min",
+    "timeToProduction": "Same day",
+    "activeEffort": "1-3 hours",
+    "approvalWait": "None (listing: 5-10 business days)",
+    "cost": "None known",
+    "timingNote": "A public integration works for any workspace immediately; each user picks which pages to share. Only the optional Marketplace listing is reviewed, which Notion's FAQ puts at 5-10 business days. Enterprise workspace admins can restrict which connections members may add.",
+    "confidence": "medium"
+  },
+  "phases": [
+    {
+      "name": "Working public OAuth app",
+      "unlocks": "Any Notion user in any workspace can authorize your app and share pages with it. Each user authorizes separately and only sees the pages they picked. Enterprise admins can still block your connection.",
+      "activeTime": "30 min - 2 hours",
+      "waitTime": "none",
+      "steps": [
+        {
+          "title": "Pick the development workspace",
+          "detail": "In Notion, switch to the workspace that should own the connection before you click New connection. That workspace becomes the permanent development workspace, and the connection is only visible in the portal from there.",
+          "owner": "you",
+          "url": "https://app.notion.com/developers/connections",
+          "evidence": "documented",
+          "sourceIds": [
+            "s3"
+          ]
+        },
+        {
+          "title": "Create the connection with OAuth and 'Any workspace' scope",
+          "detail": "Choose New connection, set a name, set Authentication method to OAuth, add redirect URIs, and set 'Installable in' to 'Any workspace'. Installation scope cannot be changed later. If you pick 'select 1 or more workspaces', you have to create a new connection to go public or list on the Marketplace.",
+          "owner": "you",
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+          "evidence": "documented",
+          "sourceIds": [
+            "s3",
+            "s5"
+          ]
+        },
+        {
+          "title": "Fill in any organization or branding fields the portal asks for",
+          "detail": "Older versions of the dashboard asked for company name and website (and, by common recollection, privacy policy, terms and support email) when you made an integration public. The current docs list none of these for a public integration. Fill in whatever the portal shows; an agent can draft the copy.",
+          "owner": "you",
+          "url": "https://app.notion.com/developers/connections",
+          "evidence": "community",
+          "sourceIds": [
+            "s10"
+          ]
+        },
+        {
+          "title": "Choose capabilities",
+          "detail": "On the Configuration tab, select the content capabilities (read, update, insert), the comment capabilities and the user-information level. Changing capabilities later forces existing users to re-authenticate, so choose them up front.",
+          "owner": "you",
+          "url": "https://developers.notion.com/reference/capabilities",
+          "evidence": "documented",
+          "sourceIds": [
+            "s6"
+          ]
+        },
+        {
+          "title": "Store client credentials and implement the OAuth flow",
+          "detail": "Copy the OAuth client ID and secret into your secret store. Then build the authorize redirect (owner=user, response_type=code) and the code exchange, which uses HTTP Basic auth and sends redirect_uri when required. Persist the access/refresh token pair from every successful authorization.",
+          "owner": "agent",
+          "url": "https://developers.notion.com/docs/authorization",
+          "evidence": "documented",
+          "sourceIds": [
+            "s1",
+            "s9"
+          ]
+        },
+        {
+          "title": "Test with your own and a second workspace",
+          "detail": "Authorize from a workspace other than the development one, share a few pages in the page picker, and confirm the API only returns those pages. Also exercise refresh and the access_denied cancel path.",
+          "owner": "you",
+          "url": null,
+          "evidence": "inferred",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "name": "Optional: Notion Marketplace listing",
+      "unlocks": "Discoverability in the Notion Marketplace. This is not needed for users to connect through your own OAuth flow.",
+      "activeTime": "2-6 hours",
+      "waitTime": "5-10 business days per review round (Notion FAQ); resubmissions add more",
+      "steps": [
+        {
+          "title": "Set up a Marketplace profile",
+          "detail": "To publish, you must be a connection owner and an owner or admin of a Marketplace profile. The approved profile owns the listing.",
+          "owner": "you",
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4"
+          ]
+        },
+        {
+          "title": "Draft the listing",
+          "detail": "Under Listings > Connections > Publish a connection (or 'Publish to Marketplace' on the connection's Configuration tab), provide the name, description, category and tags, listing images, logo and linked public connection. An agent can draft the copy; you supply the brand assets.",
+          "owner": "agent",
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4"
+          ]
+        },
+        {
+          "title": "Submit and accept gallery terms",
+          "detail": "Review the draft and submit it. Listings are subject to Notion's Integration Gallery terms, and whoever submits for a company must have authority to bind it. You can't edit a listing while it is under review.",
+          "owner": "you",
+          "url": "https://notion.notion.site/Integration-Gallery-Terms-of-Service-b74cada95062442d98c2abb1fe3efd9b",
+          "evidence": "documented",
+          "sourceIds": [
+            "s4",
+            "s11"
+          ]
+        },
+        {
+          "title": "Wait for the security/listing review",
+          "detail": "Notion reviews every submission and replies by email, typically within 5-10 business days. Rejections cite brand or trademark issues, quality, or unmet baseline criteria; you can fix and resubmit.",
+          "owner": "provider",
+          "url": null,
+          "evidence": "documented",
+          "sourceIds": [
+            "s4",
+            "s3"
+          ]
+        }
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Notion account and a development workspace",
+      "level": "required",
+      "condition": null,
+      "detail": "The workspace you are in when creating the connection becomes its permanent development workspace.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3"
+      ]
+    },
+    {
+      "label": "Installation scope 'Any workspace'",
+      "level": "required",
+      "condition": null,
+      "detail": "This is the only way to let arbitrary workspaces install the connection. It cannot be changed after creation. A connection scoped to selected workspaces is a 'scoped OAuth integration' and is not Marketplace-eligible.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s5"
+      ]
+    },
+    {
+      "label": "Redirect URI(s)",
+      "level": "required",
+      "condition": null,
+      "detail": "Configured on the connection. The token request must include redirect_uri if it was sent on the authorize URL or if multiple URIs are registered, and must omit it otherwise.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s3"
+      ]
+    },
+    {
+      "label": "Company name, website, privacy policy, terms of use, support email",
+      "level": "conditional",
+      "condition": "Only if the current Developer portal asks for them when you create a public connection or a listing",
+      "detail": "Older dashboards had an 'Organization Information' section (company name and website, per n8n's docs) when an integration was made public. The current official docs don't list these fields for public connections or listings. Have them ready anyway; Marketplace reviewers check 'baseline connection criteria' that are not spelled out.",
+      "evidence": "community",
+      "sourceIds": [
+        "s10",
+        "s4"
+      ]
+    },
+    {
+      "label": "Listing content: name, description, category/tags, images, logo",
+      "level": "conditional",
+      "condition": "Only for an optional Marketplace listing",
+      "detail": "Required fields for a Marketplace listing. Image size and format rules are not stated in the listing guide.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s4"
+      ]
+    },
+    {
+      "label": "Notion security / listing review",
+      "level": "conditional",
+      "condition": "Only for an optional Marketplace listing",
+      "detail": "Public connections must pass Notion review before listing. Notion's FAQ says to expect a reply in 5-10 business days. Using the connection through OAuth does not require review.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s4"
+      ]
+    },
+    {
+      "label": "Demo video, third-party security assessment, business verification",
+      "level": "optional",
+      "condition": null,
+      "detail": "None of these are mentioned in Notion's public integration or listing docs.",
+      "evidence": "inferred",
+      "sourceIds": []
+    },
+    {
+      "label": "Fees",
+      "level": "optional",
+      "condition": null,
+      "detail": "No fee is mentioned for creating a public connection or listing it.",
+      "evidence": "inferred",
+      "sourceIds": []
+    }
+  ],
+  "scopes": [
+    {
+      "scope": "Read content",
+      "tier": "capability (content)",
+      "triggersReview": false,
+      "note": "Lets the agent read pages and databases, but only those the user shared in the page picker (and their children).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6",
+        "s2"
+      ]
+    },
+    {
+      "scope": "Update content",
+      "tier": "capability (content)",
+      "triggersReview": false,
+      "note": "Edit existing pages, blocks and properties within shared pages. Notion notes this does not grant access to every page.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6",
+        "s2"
+      ]
+    },
+    {
+      "scope": "Insert content",
+      "tier": "capability (content)",
+      "triggersReview": false,
+      "note": "Create pages and blocks under shared parents. It does not by itself grant read access to full objects, so pair it with Read content.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6"
+      ]
+    },
+    {
+      "scope": "Read comments / Insert comments",
+      "tier": "capability (comments)",
+      "triggersReview": false,
+      "note": "Needed if the agent reads or replies in discussions.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6"
+      ]
+    },
+    {
+      "scope": "User information with email addresses",
+      "tier": "capability (user information; options: none / without email / with email)",
+      "triggersReview": false,
+      "note": "Controls user-object detail and the List users / Retrieve user endpoints. Choose 'with email' only if you need emails (for example, to map Notion users to your accounts). No review is documented, but it may draw scrutiny in a Marketplace review.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "title": "Agent can only see pages the user picked",
+      "likelihood": "high",
+      "detail": "Access is granted per page in the OAuth page picker, which only lists pages where the user has full access. Users often share too little, and search or query returns nothing for unshared content. New top-level pages aren't automatically shared.",
+      "whatToDo": "Tell users in your UI to pick top-level teamspace pages (children inherit access). Let them re-run the OAuth flow to add pages, and show an empty state that explains how to share more.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "title": "Per-user authorization, not workspace-wide install",
+      "likelihood": "high",
+      "detail": "Only the user who authorized can use the connection in their workspace; every teammate must authorize individually. Your data model needs one token pair per user per workspace (per bot_id), not one per workspace.",
+      "whatToDo": "Key tokens by bot_id/user, and expect several authorizations per workspace.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s3"
+      ]
+    },
+    {
+      "title": "Installation scope chosen wrong at creation",
+      "likelihood": "medium",
+      "detail": "If you create the connection with 'select 1 or more workspaces', it can never become public or Marketplace-eligible. The development workspace is also fixed.",
+      "whatToDo": "Create the production connection in a company-owned workspace with 'Any workspace' from day one. Use a separate connection for dev if needed.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s3",
+        "s5"
+      ]
+    },
+    {
+      "title": "Enterprise admins block or allowlist connections",
+      "likelihood": "medium",
+      "detail": "On Enterprise plans, owners can allow or block specific connections, keep an approved list, restrict which connections members can install, and disconnect members. Your users there may be unable to connect until IT approves you.",
+      "whatToDo": "Write an admin-facing explainer (what you access, capabilities, data handling) and point users to Settings > Connections. Consider a Marketplace listing for credibility.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s8"
+      ]
+    },
+    {
+      "title": "Refresh-token handling and token-per-authorization change",
+      "likelihood": "medium",
+      "detail": "Token responses include a refresh_token, and refreshing returns a new access token and a new refresh token (documented). For public connections created after 2026-06-08, every authorization, including re-authorization, issues a fresh token pair; existing connections are unchanged. Access-token lifetime is not documented. A third-party write-up (Nango) reports that an old refresh token stops working once used; Notion's docs don't say.",
+      "whatToDo": "Always store the latest pair atomically and serialize refreshes per connection. On 401 or invalid_grant, try a refresh, then prompt re-authorization.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s7",
+        "s9",
+        "s12",
+        "s14"
+      ]
+    },
+    {
+      "title": "Changing capabilities forces re-auth",
+      "likelihood": "medium",
+      "detail": "For public connections, users must re-authenticate if capabilities change after they authorized.",
+      "whatToDo": "Request every capability you'll need in the first release (for example read, update, insert and comments).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6"
+      ]
+    },
+    {
+      "title": "Rate limits",
+      "likelihood": "low",
+      "detail": "Business and Enterprise workspaces allow 600 requests/min (about 10/s); other plans allow 180/min (about 3/s). Data source queries have a separate limit of about 3/s per connection, and a per-workspace limit also applies.",
+      "whatToDo": "Queue and back off on 429s. Avoid full-workspace crawls on every agent turn.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s13"
+      ]
+    },
+    {
+      "title": "Marketplace listing rejected",
+      "likelihood": "low",
+      "detail": "Only relevant if you list. Rejections cite brand or trademark issues, quality, or unmet baseline criteria. You can't edit a listing while it is under review.",
+      "whatToDo": "Avoid 'Notion' in your product name or logo, polish the listing assets, and resubmit using the feedback.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s4"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "label": "Authorization URL",
+      "value": "https://api.notion.com/v1/oauth/authorize?client_id=...&redirect_uri=...&response_type=code&owner=user&state=... The owner parameter must be 'user'. The endpoint 302-redirects to https://app.notion.com/install-integration.",
+      "evidence": "tested",
+      "sourceIds": [
+        "s1",
+        "t1"
+      ]
+    },
+    {
+      "label": "Token URL",
+      "value": "POST https://api.notion.com/v1/oauth/token with HTTP Basic auth (client_id:client_secret) and a JSON body. grant_type is authorization_code or refresh_token. Sending no credentials returns 401 {\"error\":\"invalid_client\"}.",
+      "evidence": "tested",
+      "sourceIds": [
+        "s1",
+        "s9",
+        "t2"
+      ]
+    },
+    {
+      "label": "Refresh tokens",
+      "value": "Yes. The token response includes refresh_token (string or null). A refresh_token grant returns a new access token and a new refresh token (rotation).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s7",
+        "s9"
+      ]
+    },
+    {
+      "label": "Access token lifetime",
+      "value": "Not documented for public OAuth tokens. expires_in appears only in the token-exchange schema, not the authorization_code schema. (Notion MCP tokens last about 8 hours, and internal connection tokens have configurable expiry; neither applies directly.)",
+      "evidence": "documented",
+      "sourceIds": [
+        "s7",
+        "s9",
+        "s12"
+      ]
+    },
+    {
+      "label": "Token per authorization",
+      "value": "Since 2026-06-08, new public connections issue a unique access/refresh token pair for every successful authorization. bot_id identifies the authorization.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s12",
+        "s1"
+      ]
+    },
+    {
+      "label": "PKCE",
+      "value": "Not mentioned in the authorization guide or the token reference. The flow relies on a confidential client secret.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1",
+        "s9"
+      ]
+    },
+    {
+      "label": "Redirect URI rules",
+      "value": "Must match a URI registered on the connection. redirect_uri is required in the token request if it was in the authorize URL or multiple URIs are registered, and not allowed otherwise. Notion does not document an HTTPS or localhost policy.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1"
+      ]
+    },
+    {
+      "label": "Scopes model",
+      "value": "No OAuth scope strings. Permissions are the connection's capabilities, set in the portal, combined with the pages each user shares in the page picker.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s6",
+        "s2"
+      ]
+    },
+    {
+      "label": "Cancel / deny",
+      "value": "If the user cancels, Notion redirects to your redirect URI with an error query parameter (for example access_denied).",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1"
+      ]
+    },
+    {
+      "label": "OIDC / discovery",
+      "value": "None at api.notion.com. /.well-known/openid-configuration and /.well-known/oauth-authorization-server both return 400 invalid_request_url. (Notion's separate MCP server has its own OAuth server.)",
+      "evidence": "tested",
+      "sourceIds": [
+        "t3"
+      ]
+    },
+    {
+      "label": "API version header",
+      "value": "Notion-Version header required; docs examples currently use 2026-12-01.",
+      "evidence": "documented",
+      "sourceIds": [
+        "s1"
+      ]
+    }
+  ],
+  "handoff": {
+    "agentCan": [
+      "Implement the OAuth authorize redirect, code exchange, refresh and token storage keyed by bot_id",
+      "Draft the capability selection rationale and admin-facing data-access explainer",
+      "Draft Marketplace listing copy (description, category, tags) and privacy/ToS text for legal review",
+      "Probe endpoints and build the page-picker onboarding UX and empty states",
+      "Write rate-limit/backoff handling"
+    ],
+    "youMust": [
+      "Log in to Notion and choose the company-owned development workspace (permanent)",
+      "Create the connection in the Developer portal with 'Any workspace' scope and copy the client secret",
+      "Decide the capabilities, including the user email level",
+      "Provide company name, website, logo and approved legal pages if the portal or listing asks",
+      "Create a Marketplace profile, accept the Integration Gallery terms and submit the listing (optional)",
+      "Work with customers' Enterprise admins who allowlist connections"
+    ]
+  },
+  "probes": [
+    {
+      "target": "https://api.notion.com/v1/oauth/authorize?client_id=00000000-0000-0000-0000-000000000000&response_type=code&owner=user&redirect_uri=https%3A%2F%2Fexample.com%2Fcb",
+      "method": "GET authorize with dummy client_id",
+      "result": "302 redirect to https://app.notion.com/install-integration?response_type=code&client_id=00000000-...&redirect_uri=...&owner=user. The client_id was not validated at this hop.",
+      "takeaway": "The authorize endpoint is live and hands off to the Notion app's install/page-picker UI. client_id validation happens there, behind login."
+    },
+    {
+      "target": "https://api.notion.com/v1/oauth/token",
+      "method": "POST with JSON body and no Basic auth",
+      "result": "401 {\"error\":\"invalid_client\",\"request_id\":\"...\"}",
+      "takeaway": "The token endpoint requires client authentication and returns standard OAuth error codes."
+    },
+    {
+      "target": "https://api.notion.com/.well-known/openid-configuration and /.well-known/oauth-authorization-server",
+      "method": "GET",
+      "result": "Both 400 {\"code\":\"invalid_request_url\"}",
+      "takeaway": "There is no OIDC or OAuth metadata discovery for the REST API OAuth, so hard-code the endpoints."
+    }
+  ],
+  "uncertainties": [
+    "Access-token lifetime for public OAuth tokens is undocumented. Docs show refresh tokens and rotation, but not whether or when access tokens expire, nor whether the old refresh token is invalidated (a third-party blog says it is).",
+    "Whether the current Developer portal still requires company name, website, privacy policy, terms of use and support email to create a public connection is unconfirmed. The official docs no longer list them; the older 'Organization Information' requirement comes from third-party docs and memory.",
+    "Marketplace review criteria ('baseline connection criteria', 'security review') are not spelled out. The 5-10 business day figure is Notion's own FAQ estimate, not an SLA.",
+    "The docs are mid-rename ('connections', 'Developer portal', 'Marketplace' replacing 'integrations', 'My integrations', 'Integration gallery'). URLs and UI labels may shift.",
+    "PKCE support and redirect URI constraints (HTTPS-only, localhost allowed) are not documented.",
+    "No numeric limit on the number of installing workspaces or users was found."
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Notion: Authorization guide",
+      "url": "https://developers.notion.com/docs/authorization",
+      "kind": "official"
+    },
+    {
+      "id": "s2",
+      "title": "Notion: Getting started (internal vs public)",
+      "url": "https://developers.notion.com/docs/getting-started",
+      "kind": "official"
+    },
+    {
+      "id": "s3",
+      "title": "Notion: Public integrations overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "kind": "official"
+    },
+    {
+      "id": "s4",
+      "title": "Notion: List on the Marketplace",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "kind": "official"
+    },
+    {
+      "id": "s5",
+      "title": "Notion: OAuth integrations (scoped) overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "kind": "official"
+    },
+    {
+      "id": "s6",
+      "title": "Notion: Capabilities reference",
+      "url": "https://developers.notion.com/reference/capabilities",
+      "kind": "official"
+    },
+    {
+      "id": "s7",
+      "title": "Notion: Refresh a token reference",
+      "url": "https://developers.notion.com/reference/refresh-a-token",
+      "kind": "official"
+    },
+    {
+      "id": "s8",
+      "title": "Notion Help: Add and manage connections with the API",
+      "url": "https://www.notion.com/help/add-and-manage-connections-with-the-api",
+      "kind": "official"
+    },
+    {
+      "id": "s9",
+      "title": "Notion: Create a token reference",
+      "url": "https://developers.notion.com/reference/create-a-token",
+      "kind": "official"
+    },
+    {
+      "id": "s10",
+      "title": "n8n docs: Notion credentials (public integration steps)",
+      "url": "https://docs.n8n.io/integrations/builtin/credentials/notion/",
+      "kind": "community"
+    },
+    {
+      "id": "s11",
+      "title": "Notion Integration Gallery Terms of Service",
+      "url": "https://notion.notion.site/Integration-Gallery-Terms-of-Service-b74cada95062442d98c2abb1fe3efd9b",
+      "kind": "official"
+    },
+    {
+      "id": "s12",
+      "title": "Notion developer changelog (2026 entries)",
+      "url": "https://developers.notion.com/page/changelog",
+      "kind": "official"
+    },
+    {
+      "id": "s13",
+      "title": "Notion: Request limits",
+      "url": "https://developers.notion.com/reference/request-limits",
+      "kind": "official"
+    },
+    {
+      "id": "s14",
+      "title": "Nango: Notion OAuth refresh token invalid_grant",
+      "url": "https://nango.dev/blog/notion-oauth-refresh-token-invalid-grant",
+      "kind": "community"
+    },
+    {
+      "id": "t1",
+      "title": "Probe: authorize endpoint with dummy client_id",
+      "url": "https://api.notion.com/v1/oauth/authorize",
+      "kind": "test"
+    },
+    {
+      "id": "t2",
+      "title": "Probe: token endpoint without credentials",
+      "url": "https://api.notion.com/v1/oauth/token",
+      "kind": "test"
+    },
+    {
+      "id": "t3",
+      "title": "Probe: well-known discovery endpoints",
+      "url": "https://api.notion.com/.well-known/openid-configuration",
+      "kind": "test"
+    }
+  ]
+}

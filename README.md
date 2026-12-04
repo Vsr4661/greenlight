@@ -1,5 +1,7 @@
 # Greenlight: OAuth app approval guides
 
+**Live app:** https://greenlight-chi-puce.vercel.app/ · **How we verify:** https://greenlight-chi-puce.vercel.app/method
+
 Before an AI agent can act in a user's Gmail, Slack or GitHub, the developer needs their **own OAuth app** registered
 with that provider, and some providers review it first. Greenlight answers the questions developers actually have:
 

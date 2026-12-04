@@ -14,6 +14,32 @@ with that provider, and some providers review it first. Greenlight answers the q
 It has a curated library of 8 guides and an agent that researches any other app live, producing a shareable guide
 (link, Markdown checklist, print/PDF).
 
+## Screenshots
+
+Taken from the live app at https://greenlight-chi-puce.vercel.app/.
+
+**Library.** The 8 guides are sorted by difficulty. Search for any other app to have the agent research it live.
+
+![Library home page](docs/screenshots/library.png)
+
+**A guide: the verdict.** Each guide shows its difficulty, why it got that rating, time to first connection versus
+time until any user can connect, hands-on effort, approval wait, cost and confidence.
+
+![Gmail guide overview](docs/screenshots/guide-overview.png)
+
+**A guide: the path.** Each step is marked *You*, *Agent can do* or *Wait on provider*, carries an evidence tag that
+links to its sources, and links to the right console page.
+
+![Gmail guide steps](docs/screenshots/guide-path.png)
+
+**A guide: blockers.** Each blocker has a likelihood, an evidence tag, and what to do about it.
+
+![Gmail guide blockers](docs/screenshots/guide-blockers.png)
+
+**How we verify.** Evidence labels, the pipeline, what we learned, and every fact-check result.
+
+![How we verify page](docs/screenshots/method.png)
+
 ## Scope and key decisions
 
 - **Focused on the provider OAuth app, not the integration code.** The developer's pain is the path to approval: the

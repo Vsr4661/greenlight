@@ -34,7 +34,7 @@ export async function POST(request: Request) {
         console.error(err);
         const message =
           err instanceof Anthropic.AuthenticationError || (err instanceof Error && /api key|credentials|authentication/i.test(err.message))
-            ? "Live generation is not configured on this deployment (no valid Anthropic credentials)."
+            ? "Live generation is not configured on this deployment: the model API key is missing or invalid (GEMINI_API_KEY or ANTHROPIC_API_KEY)."
             : err instanceof Anthropic.RateLimitError
               ? "The model is rate-limited right now. Try again in a minute."
               : err instanceof Error

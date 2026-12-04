@@ -101,6 +101,10 @@ async function pickProvider(): Promise<Provider> {
   const choice = (process.env.AGENT_PROVIDER ?? "").toLowerCase();
   const hasGemini = !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
   if (choice === "gemini" || (choice !== "anthropic" && hasGemini)) return (await import("./providers/gemini")).gemini;
+  if (choice !== "anthropic" && !process.env.ANTHROPIC_API_KEY)
+    throw new Error(
+      "Live generation is not configured on this deployment: set GEMINI_API_KEY (free, from Google AI Studio) or ANTHROPIC_API_KEY in the hosting environment.",
+    );
   return (await import("./providers/claude")).claude;
 }
 
